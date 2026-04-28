@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Plus, Trash2, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -21,7 +22,9 @@ type BP = {
   price: number;
   currency: string;
   type_of_transfer: string;
-  property_types: { type: string } | null;
+  property_types:
+    | { type: string; is_diplomatic: boolean; is_commercial: boolean }
+    | null;
 };
 
 type Row = {
@@ -47,11 +50,11 @@ function CalculationRulesPage() {
     const [cr, bp] = await Promise.all([
       supabase
         .from("calculation_rules")
-        .select("*, base_prices(id, price, currency, type_of_transfer, property_types(type))")
+        .select("*, base_prices(id, price, currency, type_of_transfer, property_types(type, is_diplomatic, is_commercial))")
         .order("created_at", { ascending: false }),
       supabase
         .from("base_prices")
-        .select("id, price, currency, type_of_transfer, property_types(type)"),
+        .select("id, price, currency, type_of_transfer, property_types(type, is_diplomatic, is_commercial)"),
     ]);
     if (cr.error) toast.error(cr.error.message);
     else setItems(cr.data as unknown as Row[]);
@@ -121,6 +124,39 @@ function CalculationRulesPage() {
                     ))}
                   </SelectContent>
                 </Select>
+                {basePriceId && (() => {
+                  const sel = bps.find((b) => b.id === basePriceId);
+                  if (!sel) return null;
+                  const pt = sel.property_types;
+                  return (
+                    <div className="rounded-md border bg-muted/40 p-3 space-y-2 text-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Property Type</span>
+                        <Badge variant="secondary">{pt?.type ?? "—"}</Badge>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Diplomatic</span>
+                        <Badge variant={pt?.is_diplomatic ? "default" : "outline"}>
+                          {pt?.is_diplomatic ? "Yes" : "No"}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Commercial</span>
+                        <Badge variant={pt?.is_commercial ? "default" : "outline"}>
+                          {pt?.is_commercial ? "Yes" : "No"}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Transfer</span>
+                        <span className="font-mono text-xs">{sel.type_of_transfer}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Price</span>
+                        <span className="tabular-nums font-medium">{sel.price.toLocaleString()} {sel.currency}</span>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">

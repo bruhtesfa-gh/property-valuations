@@ -29,7 +29,7 @@ type Row = {
   property_types: { type: string } | null;
 };
 
-type PT = { id: string; type: string };
+type PT = { id: string; type: string; is_diplomatic: boolean; is_commercial: boolean; created_at?: string };
 
 const TRANSFERS: Transfer[] = ["REGULAR", "AUCTION", "THIRD_PARTY", "LOAN"];
 
@@ -49,7 +49,7 @@ function BasePricesPage() {
         .from("base_prices")
         .select("*, property_types(type)")
         .order("created_at", { ascending: false }),
-      supabase.from("property_types").select("id, type"),
+      supabase.from("property_types").select("id, type, is_diplomatic, is_commercial, created_at"),
     ]);
     if (bp.error) toast.error(bp.error.message);
     else setItems(bp.data as unknown as Row[]);
@@ -107,6 +107,34 @@ function BasePricesPage() {
                 {types.length === 0 && (
                   <p className="text-xs text-muted-foreground">Create a property type first.</p>
                 )}
+                {propertyTypeId && (() => {
+                  const sel = types.find((t) => t.id === propertyTypeId);
+                  if (!sel) return null;
+                  return (
+                    <div className="rounded-md border bg-muted/40 p-3 space-y-2 text-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Type</span>
+                        <Badge variant="secondary">{sel.type}</Badge>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Diplomatic</span>
+                        <Badge variant={sel.is_diplomatic ? "default" : "outline"}>
+                          {sel.is_diplomatic ? "Yes" : "No"}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Commercial</span>
+                        <Badge variant={sel.is_commercial ? "default" : "outline"}>
+                          {sel.is_commercial ? "Yes" : "No"}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">ID</span>
+                        <code className="font-mono text-xs">{sel.id.slice(0, 8)}</code>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
               <div className="space-y-2">
                 <Label>Type of Transfer</Label>
