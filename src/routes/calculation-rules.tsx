@@ -21,7 +21,9 @@ type BP = {
   price: number;
   currency: string;
   type_of_transfer: string;
-  property_types: { type: string } | null;
+  property_types:
+    | { type: string; is_diplomatic: boolean; is_commercial: boolean }
+    | null;
 };
 
 type Row = {
@@ -47,11 +49,11 @@ function CalculationRulesPage() {
     const [cr, bp] = await Promise.all([
       supabase
         .from("calculation_rules")
-        .select("*, base_prices(id, price, currency, type_of_transfer, property_types(type))")
+        .select("*, base_prices(id, price, currency, type_of_transfer, property_types(type, is_diplomatic, is_commercial))")
         .order("created_at", { ascending: false }),
       supabase
         .from("base_prices")
-        .select("id, price, currency, type_of_transfer, property_types(type)"),
+        .select("id, price, currency, type_of_transfer, property_types(type, is_diplomatic, is_commercial))".replace("))",")")),
     ]);
     if (cr.error) toast.error(cr.error.message);
     else setItems(cr.data as unknown as Row[]);
