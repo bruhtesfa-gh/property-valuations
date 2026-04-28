@@ -14,7 +14,100 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      base_prices: {
+        Row: {
+          created_at: string
+          currency: Database["public"]["Enums"]["currency_enum"]
+          id: string
+          price: number
+          property_type_id: string
+          type_of_transfer: Database["public"]["Enums"]["transfer_type_enum"]
+        }
+        Insert: {
+          created_at?: string
+          currency?: Database["public"]["Enums"]["currency_enum"]
+          id?: string
+          price: number
+          property_type_id: string
+          type_of_transfer: Database["public"]["Enums"]["transfer_type_enum"]
+        }
+        Update: {
+          created_at?: string
+          currency?: Database["public"]["Enums"]["currency_enum"]
+          id?: string
+          price?: number
+          property_type_id?: string
+          type_of_transfer?: Database["public"]["Enums"]["transfer_type_enum"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "base_prices_property_type_id_fkey"
+            columns: ["property_type_id"]
+            isOneToOne: false
+            referencedRelation: "property_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      calculation_rules: {
+        Row: {
+          base_price_id: string
+          calculation_rule: Json
+          created_at: string
+          id: string
+          max_area: number
+          min_area: number
+        }
+        Insert: {
+          base_price_id: string
+          calculation_rule?: Json
+          created_at?: string
+          id?: string
+          max_area: number
+          min_area: number
+        }
+        Update: {
+          base_price_id?: string
+          calculation_rule?: Json
+          created_at?: string
+          id?: string
+          max_area?: number
+          min_area?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calculation_rules_base_price_id_fkey"
+            columns: ["base_price_id"]
+            isOneToOne: false
+            referencedRelation: "base_prices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      property_types: {
+        Row: {
+          created_at: string
+          id: string
+          is_commercial: boolean
+          is_diplomatic: boolean
+          type: Database["public"]["Enums"]["property_type_enum"]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_commercial?: boolean
+          is_diplomatic?: boolean
+          type: Database["public"]["Enums"]["property_type_enum"]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_commercial?: boolean
+          is_diplomatic?: boolean
+          type?: Database["public"]["Enums"]["property_type_enum"]
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +116,9 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      currency_enum: "ETB" | "USD"
+      property_type_enum: "RESIDENTIAL" | "ORGANIZATIONAL"
+      transfer_type_enum: "REGULAR" | "AUCTION" | "THIRD_PARTY" | "LOAN"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +245,10 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      currency_enum: ["ETB", "USD"],
+      property_type_enum: ["RESIDENTIAL", "ORGANIZATIONAL"],
+      transfer_type_enum: ["REGULAR", "AUCTION", "THIRD_PARTY", "LOAN"],
+    },
   },
 } as const
