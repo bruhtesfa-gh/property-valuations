@@ -1,21 +1,21 @@
-import { Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Calculator, Building2, Tag, Ruler, LayoutDashboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const nav = [
   { to: "/", label: "Overview", icon: LayoutDashboard },
-  { to: "/calculator", label: "Valuation Calculator", icon: Calculator, primary: true },
+  { to: "/calculator", label: "Valuation Calculator", icon: Calculator },
   { to: "/property-types", label: "Property Types", icon: Building2 },
   { to: "/base-prices", label: "Base Prices", icon: Tag },
   { to: "/calculation-rules", label: "Calculation Rules", icon: Ruler },
 ] as const;
 
-export function AppShell() {
+export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   return (
     <div className="min-h-dvh flex">
-      <aside className="w-64 shrink-0 border-r border-border bg-card/60 backdrop-blur-sm flex flex-col">
+      <aside className="w-64 shrink-0 border-r border-border bg-card/70 backdrop-blur-sm flex flex-col sticky top-0 h-dvh">
         <div className="p-6 border-b border-border">
           <div className="flex items-center gap-3">
             <div className="size-10 rounded-md bg-primary text-primary-foreground grid place-items-center font-serif font-bold text-lg shadow-grid-sm">
@@ -27,7 +27,7 @@ export function AppShell() {
             </div>
           </div>
         </div>
-        <nav className="flex-1 p-3 space-y-1">
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
           {nav.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.to;
@@ -48,14 +48,12 @@ export function AppShell() {
             );
           })}
         </nav>
-        <div className="p-4 border-t border-border text-xs text-muted-foreground">
-          <div className="font-mono">v1.0 · Concrete Grid</div>
+        <div className="p-4 border-t border-border text-xs text-muted-foreground font-mono">
+          v1.0 · Concrete Grid
         </div>
       </aside>
 
-      <main className="flex-1 min-w-0 overflow-x-hidden">
-        <Outlet />
-      </main>
+      <main className="flex-1 min-w-0 p-8 max-w-[1400px]">{children}</main>
     </div>
   );
 }
