@@ -53,7 +53,7 @@ function CalculationRulesPage() {
         .order("created_at", { ascending: false }),
       supabase
         .from("base_prices")
-        .select("id, price, currency, type_of_transfer, property_types(type, is_diplomatic, is_commercial))".replace("))",")")),
+        .select("id, price, currency, type_of_transfer, property_types(type, is_diplomatic, is_commercial)"),
     ]);
     if (cr.error) toast.error(cr.error.message);
     else setItems(cr.data as unknown as Row[]);
