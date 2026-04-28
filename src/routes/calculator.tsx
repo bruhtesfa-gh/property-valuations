@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Calculator, CheckCircle2, AlertCircle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -154,6 +155,30 @@ function CalculatorPage() {
                   ))}
                 </SelectContent>
               </Select>
+              {propertyTypeId && (() => {
+                const sel = types.find((t) => t.id === propertyTypeId);
+                if (!sel) return null;
+                return (
+                  <div className="rounded-md border bg-muted/40 p-3 space-y-2 text-sm">
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Type</span>
+                      <Badge variant="secondary">{sel.type}</Badge>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Diplomatic</span>
+                      <Badge variant={sel.is_diplomatic ? "default" : "outline"}>
+                        {sel.is_diplomatic ? "Yes" : "No"}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Commercial</span>
+                      <Badge variant={sel.is_commercial ? "default" : "outline"}>
+                        {sel.is_commercial ? "Yes" : "No"}
+                      </Badge>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
             <div className="space-y-2">
               <Label>Type of Transfer</Label>
