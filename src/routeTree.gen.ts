@@ -9,8 +9,32 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as PropertyTypesRouteImport } from './routes/property-types'
+import { Route as CalculatorRouteImport } from './routes/calculator'
+import { Route as CalculationRulesRouteImport } from './routes/calculation-rules'
+import { Route as BasePricesRouteImport } from './routes/base-prices'
 import { Route as IndexRouteImport } from './routes/index'
 
+const PropertyTypesRoute = PropertyTypesRouteImport.update({
+  id: '/property-types',
+  path: '/property-types',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalculatorRoute = CalculatorRouteImport.update({
+  id: '/calculator',
+  path: '/calculator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalculationRulesRoute = CalculationRulesRouteImport.update({
+  id: '/calculation-rules',
+  path: '/calculation-rules',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BasePricesRoute = BasePricesRouteImport.update({
+  id: '/base-prices',
+  path: '/base-prices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -19,28 +43,88 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/base-prices': typeof BasePricesRoute
+  '/calculation-rules': typeof CalculationRulesRoute
+  '/calculator': typeof CalculatorRoute
+  '/property-types': typeof PropertyTypesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/base-prices': typeof BasePricesRoute
+  '/calculation-rules': typeof CalculationRulesRoute
+  '/calculator': typeof CalculatorRoute
+  '/property-types': typeof PropertyTypesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/base-prices': typeof BasePricesRoute
+  '/calculation-rules': typeof CalculationRulesRoute
+  '/calculator': typeof CalculatorRoute
+  '/property-types': typeof PropertyTypesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/base-prices'
+    | '/calculation-rules'
+    | '/calculator'
+    | '/property-types'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/base-prices'
+    | '/calculation-rules'
+    | '/calculator'
+    | '/property-types'
+  id:
+    | '__root__'
+    | '/'
+    | '/base-prices'
+    | '/calculation-rules'
+    | '/calculator'
+    | '/property-types'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BasePricesRoute: typeof BasePricesRoute
+  CalculationRulesRoute: typeof CalculationRulesRoute
+  CalculatorRoute: typeof CalculatorRoute
+  PropertyTypesRoute: typeof PropertyTypesRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/property-types': {
+      id: '/property-types'
+      path: '/property-types'
+      fullPath: '/property-types'
+      preLoaderRoute: typeof PropertyTypesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calculator': {
+      id: '/calculator'
+      path: '/calculator'
+      fullPath: '/calculator'
+      preLoaderRoute: typeof CalculatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calculation-rules': {
+      id: '/calculation-rules'
+      path: '/calculation-rules'
+      fullPath: '/calculation-rules'
+      preLoaderRoute: typeof CalculationRulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/base-prices': {
+      id: '/base-prices'
+      path: '/base-prices'
+      fullPath: '/base-prices'
+      preLoaderRoute: typeof BasePricesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -53,6 +137,10 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BasePricesRoute: BasePricesRoute,
+  CalculationRulesRoute: CalculationRulesRoute,
+  CalculatorRoute: CalculatorRoute,
+  PropertyTypesRoute: PropertyTypesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
